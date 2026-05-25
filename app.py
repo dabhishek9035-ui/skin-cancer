@@ -406,7 +406,7 @@ def load_model_once():
     with _model_lock:
         if _model is not None:
             return _model
-        path = os.environ.get("MODEL_PATH", "skin_cancer_model.keras")
+        path = os.environ.get("MODEL_PATH", "skin_cancer_model1.keras")
         if not os.path.exists(path):
             _model_error = f"Model file not found at: {path}"
             raise FileNotFoundError(_model_error)
@@ -901,6 +901,22 @@ def disease_info_endpoint():
 @app.route("/history")
 def get_history():
     return jsonify(_load_history(_session_id()))
+
+
+@app.route("/history/export")
+def export_history():
+    history = _load_history(_session_id())
+    export_payload = {
+        "exported_at": datetime.utcnow().isoformat() + "Z",
+        "count": len(history),
+        "scans": history,
+    }
+    filename = f"dermascan_history_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    return Response(
+        json.dumps(export_payload, indent=2, ensure_ascii=False),
+        mimetype="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.route("/history/clear", methods=["POST"])

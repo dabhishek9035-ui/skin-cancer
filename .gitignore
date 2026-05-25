@@ -1,5 +1,4 @@
 # Virtual environments
-hi/
 venv/
 env/
 
@@ -13,3 +12,9 @@ desktop.ini
 
 # VS Code
 .vscode/
+
+#history
+prediction_history.json
+
+
+/node_modules/
